@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国际展会信息导航</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* 首页行业卡片 */
+        .industries-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .industry-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .industry-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .industry-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .industry-card h3 {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .industry-card .stats {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .industry-card .stats span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .industry-card .icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        /* 详情页 */
+        .detail-page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .detail-page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .section-title {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .section-title h2 {
+            color: #333;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title h2 .icon {
+            font-size: 1.8rem;
+        }
+
+        /* 展会卡片 */
+        .expos-section {
+            margin-bottom: 40px;
+        }
+
+        .expos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .expo-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .expo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .expo-card h4 {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .expo-card h4 a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .expo-card h4 a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .expo-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .expo-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .expo-info-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .expo-info-item .label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .expo-info-item .value {
+            font-size: 0.95rem;
+            color: #444;
+            font-weight: 500;
+        }
+
+        /* 公司表格 */
+        .companies-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .companies-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .companies-table th,
+        .companies-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .companies-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .companies-table th:first-child {
+            border-radius: 8px 0 0 0;
+        }
+
+        .companies-table th:last-child {
+            border-radius: 0 8px 0 0;
+        }
+
+        .companies-table tr:hover {
+            background: #f8f9ff;
+        }
+
+        .companies-table td {
+            color: #444;
+            font-size: 0.95rem;
+        }
+
+        .companies-table .company-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .companies-table .contact-info {
+            color: #667eea;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .industries-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .expos-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .expo-info {
+                grid-template-columns: 1fr;
+            }
+
+            .companies-table {
+                font-size: 0.85rem;
+            }
+
+            .companies-table th,
+            .companies-table td {
+                padding: 10px;
+            }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 国际展会信息导航</h1>
+            <p>按行业分类的全球展会信息平台，点击行业查看详情</p>
+        </header>
+
+        <!-- 首页 - 行业列表 -->
+        <div id="home-page" class="home-page">
+            <div class="industries-grid">
+
+                <div class="industry-card" onclick="showIndustry('包装与印刷类')">
+                    <div class="icon">📦</div>
+                    <h3>包装与印刷类</h3>
+                    <div class="stats">
+                        <span>📋 13 个展会</span>
+                        <span>🏢 13 家公司</span>
+                    </div>
+                </div>
+
+                <div class="industry-card" onclick="showIndustry('精细化工')">
+                    <div class="icon">⚗️</div>
+                    <h3>精细化工</h3>
+                    <div class="stats">
+                        <span>📋 10 个展会</span>
+                        <span>🏢 19 家公司</span>
+                    </div>
+                </div>
+
+                <div class="industry-card" onclick="showIndustry('矿业')">
+                    <div class="icon">⛏️</div>
+                    <h3>矿业</h3>
+                    <div class="stats">
+                        <span>📋 12 个展会</span>
+                        <span>🏢 21 家公司</span>
+                    </div>
+                </div>
+
+                <div class="industry-card" onclick="showIndustry('塑料橡胶')">
+                    <div class="icon">♻️</div>
+                    <h3>塑料橡胶</h3>
+                    <div class="stats">
+                        <span>📋 10 个展会</span>
+                        <span>🏢 17 家公司</span>
+                    </div>
+                </div>
+
+                <div class="industry-card" onclick="showIndustry('涂料')">
+                    <div class="icon">🎨</div>
+                    <h3>涂料</h3>
+                    <div class="stats">
+                        <span>📋 11 个展会</span>
+                        <span>🏢 17 家公司</span>
+                    </div>
+                </div>
+
+                <div class="industry-card" onclick="showIndustry('电子元器件')">
+                    <div class="icon">💻</div>
+                    <h3>电子元器件</h3>
+                    <div class="stats">
+                        <span>📋 10 个展会</span>
+                        <span>🏢 25 家公司</span>
+                    </div>
+                </div>
+
+                <div class="industry-card" onclick="showIndustry('无人机')">
+                    <div class="icon">🚁</div>
+                    <h3>无人机</h3>
+                    <div class="stats">
+                        <span>📋 11 个展会</span>
+                        <span>🏢 17 家公司</span>
+                    </div>
+                </div>
+
+                <div class="industry-card" onclick="showIndustry('智能硬件')">
+                    <div class="icon">📱</div>
+                    <h3>智能硬件</h3>
+                    <div class="stats">
+                        <span>📋 10 个展会</span>
+                        <span>🏢 25 家公司</span>
+                    </div>
+                </div>
+
+                <div class="industry-card" onclick="showIndustry('焊接切割')">
+                    <div class="icon">🔧</div>
+                    <h3>焊接切割</h3>
+                    <div class="stats">
+                        <span>📋 10 个展会</span>
+                        <span>🏢 19 家公司</span>
+                    </div>
+                </div>
+
+                <div class="industry-card" onclick="showIndustry('机床')">
+                    <div class="icon">⚙️</div>
+                    <h3>机床</h3>
+                    <div class="stats">
+                        <span>📋 11 个展会</span>
+                        <span>🏢 15 家公司</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 详情页 -->
+        <div id="detail-page" class="detail-page">
+            <button class="back-btn" onclick="showHome()">
+                ← 返回行业列表
+            </button>
+
+            <div class="section-title">
+                <h2><span class="icon">📋</span> <span id="industry-title">展会列表</span></h2>
+            </div>
+
+            <div class="expos-section">
+                <div id="expos-container" class="expos-grid">
+                    <!-- 展会卡片将在这里动态生成 -->
+                </div>
+            </div>
+
+            <div class="section-title">
+                <h2><span class="icon">🏢</span> 展览服务公司</h2>
+            </div>
+
+            <div class="companies-section">
+                <table class="companies-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">序号</th>
+                            <th>公司名称</th>
+                            <th>联系方式</th>
+                        </tr>
+                    </thead>
+                    <tbody id="companies-container">
+                        <!-- 公司信息将在这里动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        // 行业数据
+        const industryData = {
+  "包装与印刷类": {
+    "expos": [
+      {
+        "name": "德国杜塞尔多夫国际包装机械、包装及糖果机械展览会(INTERPACK)",
+        "frequency": "三年一届",
+        "date": "2026/5/17-5/23",
+        "location": "杜塞尔多夫",
+        "scale": "2728",
+        "website": "www.interpack.com"
+      },
+      {
+        "name": "美国国际包装机械展览会(PACK EXPO) ",
+        "frequency": "一年一届",
+        "date": "2026/10/18-10/21",
+        "location": "拉斯维加斯",
+        "scale": "2400",
+        "website": "https://www.packexpolasvegas.com"
+      },
+      {
+        "name": "韩国首尔国际包装展览会(KOREA PACK)",
+        "frequency": "2年一届",
+        "date": "2026/3/31-4/3",
+        "location": "首尔",
+        "scale": "1500",
+        "website": "koreapack.co.kr"
+      },
+      {
+        "name": "印度孟买国际食品加工与包装技术展览会(ANUGA FOODTEC INDIA)",
+        "frequency": "一年一届",
+        "date": "2026/9/29-10/1",
+        "location": "孟买",
+        "scale": "1307",
+        "website": "www.anugafoodtec.com"
+      },
+      {
+        "name": "意大利帕尔玛国际食品加工和包装展览会(CIBUS TEC)",
+        "frequency": "3年一届",
+        "date": "2026/10/27-10/30",
+        "location": "帕尔玛",
+        "scale": "1200",
+        "website": "www.cibustec.it"
+      },
+      {
+        "name": " 俄罗斯莫斯科国际包装展览会(ROSUPACK)",
+        "frequency": "一年一届",
+        "date": "2026/6/16-6/19",
+        "location": "莫斯科",
+        "scale": "1037",
+        "website": "https://rosupackexpo.com/"
+      },
+      {
+        "name": "法国巴黎国际包装工业展览会(ALL 4 PACK)",
+        "frequency": "2年一届",
+        "date": "2026/11/24-11/26",
+        "location": "巴黎",
+        "scale": "1000",
+        "website": "www.all-for-pack.com"
+      },
+      {
+        "name": "土耳其伊斯坦布尔国际食品、饮料及包装展览会(F ISTANBUL )",
+        "frequency": "一年一届",
+        "date": "2026/8/26-8/29",
+        "location": "伊斯坦布尔",
+        "scale": "1000",
+        "website": "fistanbul.co"
+      },
+      {
+        "name": "巴西圣保罗国际包装印刷机械设备展览会",
+        "frequency": "2年一届",
+        "date": "2026/3/24-3/28",
+        "location": "圣保罗",
+        "scale": "1000+",
+        "website": "www.expoprint.com.br/"
+      },
+      {
+        "name": "越南胡志明市国际食品饮料、加工及包装技术展览会",
+        "frequency": "一年一届",
+        "date": "2026/8/6-8/8",
+        "location": "胡志明市",
+        "scale": "1000",
+        "website": "www.foodandbeveragevietnam.com"
+      },
+      {
+        "name": "Tokyo Pack（日本东京）",
+        "frequency": "一年一届",
+        "date": "2026/10/12-10/14",
+        "location": "东京",
+        "scale": "725",
+        "website": "www.tokyo-pack.jp"
+      },
+      {
+        "name": "加拿大多伦多国际包装、塑料及工业设计制造展览会(ADM TORONTO)",
+        "frequency": "2年一届",
+        "date": "2027/11/9--11/11",
+        "location": "多伦多",
+        "scale": "350",
+        "website": "www.admtoronto.com"
+      },
+      {
+        "name": "泰国曼谷国际制药和化妆品包装及加工展览会",
+        "frequency": "一年一届",
+        "date": "2026/6/10-6/13",
+        "location": "曼谷",
+        "scale": "340",
+        "website": "www.cosmexshow.com"
+      }
+    ],
+    "companies": [
+      {
+        "name": "厦门市盈拓商务有限公司",
+        "contact": "17850506086"
+      },
+      {
+        "name": "北京恒展展览有限公司",
+        "contact": "13910393755"
+      },
+      {
+        "name": "沃德博森博览集团",
+        "contact": "18612890093"
+      },
+      {
+        "name": "北京中领国际展览有限公司",
+        "contact": "17647323608"
+      },
+      {
+        "name": "杜塞尔多夫展览（上海）有限公司",
+        "contact": "021-61698300"
+      },
+      {
+        "name": "广东斯瑞国际展览广告有限公司",
+        "contact": "18620376963"
+      },
+      {
+        "name": "上海鹿鸣国际展览有限公司",
+        "contact": " +86 21-5352 0300 / "
+      },
+      {
+        "name": "上海格博展览股份有限公司",
+        "contact": " +86(21)61173588"
+      },
+      {
+        "name": "广州中际展览策划有限公司",
+        "contact": "020-34541644"
+      },
+      {
+        "name": "北京朗亿国际会展有限公司",
+        "contact": "13381213195"
+      },
+      {
+        "name": "北京信威展业国际咨询有限公司",
+        "contact": "13366995203"
+      },
+      {
+        "name": "上海贸升展览服务有限公司",
+        "contact": "13681776782"
+      },
+      {
+        "name": "上海中驰创展展览服务有限公司",
+        "contact": "18201716141"
+      }
+    ]
+  },
+  "精细化工": {
+    "expos": [
+      {
+        "name": "德国法兰克福阿赫玛生物化学技术展览会ACHEMA",
+        "frequency": "3年一届",
+        "date": "2027/6/14-6/17",
+        "location": "法兰克福",
+        "scale": "4500",
+        "website": "www.achema.de/"
+      },
+      {
+        "name": "世界制药原料欧洲展览会CPhI Worldwide Europe",
+        "frequency": "一年一届",
+        "date": "2026/10/6-10/8",
+        "location": "米兰",
+        "scale": "2400",
+        "website": "https://www.cphi.com/europe/en/home.html"
+      },
+      {
+        "name": " 德国纽伦堡涂料展览会ECS EUROPEAN COATINGS SHOW",
+        "frequency": "2年一届",
+        "date": "2027/4/20-4/22",
+        "location": "纽伦堡",
+        "scale": "1200",
+        "website": "www.european-coatings-show.com"
+      },
+      {
+        "name": " 全球化妆品原料展览会",
+        "frequency": "一年一届",
+        "date": "2026/4/14-4/16",
+        "location": "巴黎",
+        "scale": "1100",
+        "website": "https://www.in‑cosmetics.com"
+      },
+      {
+        "name": "土耳其国际化工展览会",
+        "frequency": "2年一届",
+        "date": "2026/11/25-11/27",
+        "location": "伊斯坦布尔",
+        "scale": "835",
+        "website": "turkchem.com.tr"
+      },
+      {
+        "name": "日本国际精细化工展 CPhI Japan / Pharma IT & Bio Expo",
+        "frequency": "一年一届",
+        "date": "2026/4/21-4/23",
+        "location": "东京",
+        "scale": "800+",
+        "website": "https://www.cphi.com/japan"
+      },
+      {
+        "name": " 美国涂料展览会 American Coatings Show",
+        "frequency": "2年一届",
+        "date": "2026/5/5-5/7",
+        "location": "印第安纳会议中心",
+        "scale": "588",
+        "website": "www.american-coatings-show.com"
+      },
+      {
+        "name": "俄罗斯莫斯科化工展（KHIMIA）",
+        "frequency": "一年一届",
+        "date": "2026/11/9-11/12",
+        "location": "莫斯科",
+        "scale": "517",
+        "website": "www.chemistry-expo.ru/en"
+      },
+      {
+        "name": "美国精细化工展览会 Chemspec USA",
+        "frequency": "一年一届",
+        "date": "2026/9/16-6/18",
+        "location": "威斯汀萨",
+        "scale": "450",
+        "website": "https://www.chemspecusa.com/"
+      },
+      {
+        "name": "欧洲精细化工展览会Chemspec Europe",
+        "frequency": "一年一届",
+        "date": "2026/5/6-5/7",
+        "location": "科隆",
+        "scale": "424",
+        "website": "www.chemspeceurope.com/"
+      }
+    ],
+    "companies": [
+      {
+        "name": "厦门市盈拓商务有限公司",
+        "contact": "17850506086"
+      },
+      {
+        "name": "中国国际贸易促进委员会化工行业分会",
+        "contact": "曲秀芬010-84250397 / 18910766610"
+      },
+      {
+        "name": "视展国际展览（山东）有限公司",
+        "contact": "黄自坤 13581831936 \n王晓娜 18353120087"
+      },
+      {
+        "name": "中企时代（北京）国际展览有限公司",
+        "contact": "57329403"
+      },
+      {
+        "name": "上海瑞徕泊商务展览有限公司",
+        "contact": "18519589546"
+      },
+      {
+        "name": "沃德博森博览服务集团",
+        "contact": "13001175921"
+      },
+      {
+        "name": "辽宁诚誉国际商务会展服务有限公司",
+        "contact": "陈   彬 15998219472\n周子龙 18624013311"
+      },
+      {
+        "name": "纽伦堡会展（上海）有限公司 ",
+        "contact": "021-60361200"
+      },
+      {
+        "name": "厦门麦克菲展览有限公司",
+        "contact": "0592-5510686"
+      },
+      {
+        "name": "大道通途（北京）会展有限公司",
+        "contact": "186 1006 1778"
+      },
+      {
+        "name": "中寰方圆（北京）展览信息服务有限公司",
+        "contact": " 方蓝   13552495067 \n王璐   18611571120  \n杨丽   13693288310  "
+      },
+      {
+        "name": "北京涂博国际展览有限公司",
+        "contact": "徐艳（13911991272）"
+      },
+      {
+        "name": "上海晖众展览有限公司",
+        "contact": "021-50830001"
+      },
+      {
+        "name": "厦门闻新会展有限公司",
+        "contact": "18650152571"
+      },
+      {
+        "name": "北京叁贰壹零时代国际展览有限公司",
+        "contact": "13621188469"
+      },
+      {
+        "name": "上海中驰创展展览服务有限公司 ",
+        "contact": "杨经理：16628886062"
+      },
+      {
+        "name": "枫茂国际展览（北京）有限责任公司 ",
+        "contact": "18810190918"
+      },
+      {
+        "name": "东方福泰（北京）国际会展有限公司",
+        "contact": "010-53518898"
+      },
+      {
+        "name": "杭州鼎忻展览有限公司",
+        "contact": "0571-81389435"
+      }
+    ]
+  },
+  "矿业": {
+    "expos": [
+      {
+        "name": "德国慕尼黑国际工程机械、建材机械、矿山机械及工程车辆博览会（bauma",
+        "frequency": "3年一届",
+        "date": "2028/4/3-4/9",
+        "location": "慕尼黑",
+        "scale": "3548.0",
+        "website": "https://www.bauma.de/en/"
+      },
+      {
+        "name": "美国拉斯维加斯矿山机械展览会MINExpo",
+        "frequency": "4年一届",
+        "date": "2028/9/26-9/28",
+        "location": " 拉斯维加斯 ",
+        "scale": "2000.0",
+        "website": "www.minexpo.com/"
+      },
+      {
+        "name": "加拿大多伦多矿业展览会PDAC",
+        "frequency": "一年一届",
+        "date": "2027/3/7-3/10",
+        "location": "多伦多",
+        "scale": "1300.0",
+        "website": "www.pdac.ca"
+      },
+      {
+        "name": "秘鲁利马矿业设备及矿山机械展览会EXPOMINA",
+        "frequency": "2年一届",
+        "date": "2026/9/9-9/11 ",
+        "location": " 利马 ",
+        "scale": "1270.0",
+        "website": "www.expomina.com.pe"
+      },
+      {
+        "name": "西班牙萨拉戈萨工程机械展览会 SMOPYC",
+        "frequency": "2年一届",
+        "date": "2026/4/15-4/18",
+        "location": " 萨拉戈萨 ",
+        "scale": "964.0",
+        "website": "/www.smopyc.com"
+      },
+      {
+        "name": "南非约翰内斯堡国际矿业与电力展览会 Electra Mining Africa ",
+        "frequency": "2年一届",
+        "date": "2026/9/7-9/11",
+        "location": " 约翰内斯堡 ",
+        "scale": "950.0",
+        "website": "www.electramining.co.za"
+      },
+      {
+        "name": "印尼雅加达矿业机械展览会Mining Indonesia",
+        "frequency": "",
+        "date": "2026/9/9-9/12",
+        "location": "雅加达",
+        "scale": "895.0",
+        "website": "https://www.mining-indonesia.com"
+      },
+      {
+        "name": " 智利矿业展览会EXPONOR CHILE",
+        "frequency": "2年一届",
+        "date": "2026/6/8-6/11",
+        "location": "安托法加斯塔",
+        "scale": "816.0",
+        "website": "www.exponor.cl"
+      },
+      {
+        "name": "俄罗斯新库煤炭及采矿技术设备展览会 UGOL MINING",
+        "frequency": "一年一届",
+        "date": "2026/6/2-6/5",
+        "location": "莫斯科",
+        "scale": "715.0",
+        "website": "www.ugol-rossii.com"
+      },
+      {
+        "name": "2026 年土耳其国际矿业展览会 Mining Turkey",
+        "frequency": "2年一届",
+        "date": "2026/4/15-4/18",
+        "location": "伊斯坦布尔",
+        "scale": "710.0",
+        "website": "https://www.madenturkiyefuari.com/en/"
+      },
+      {
+        "name": "巴西圣保罗工程机械及矿山机械展览会 M&T EXPO",
+        "frequency": "3年一届",
+        "date": "2027/11/16-11/19",
+        "location": "圣保罗",
+        "scale": "578.0",
+        "website": "www.mtexpo.com.br"
+      },
+      {
+        "name": " ",
+        "frequency": "",
+        "date": "",
+        "location": "",
+        "scale": "",
+        "website": ""
+      }
+    ],
+    "companies": [
+      {
+        "name": "厦门市盈拓商务有限公司",
+        "contact": "17850506086"
+      },
+      {
+        "name": "中诺(北京)国际会展有限公司",
+        "contact": "Wendy: 139 11122 907"
+      },
+      {
+        "name": "江苏乾南会展有限公司",
+        "contact": "18626375707"
+      },
+      {
+        "name": "北京盛瑞达国际展览有限公司 ",
+        "contact": "13522814833"
+      },
+      {
+        "name": "北京恒展展览有限公司 ",
+        "contact": "13910393755"
+      },
+      {
+        "name": "北京盛华国际展览有限公司",
+        "contact": "13651263923"
+      },
+      {
+        "name": "北京中领国际展览有限公司",
+        "contact": "13381115886"
+      },
+      {
+        "name": "北京博贸国际展览有限公司",
+        "contact": "010-8961 5990"
+      },
+      {
+        "name": "河南明泓会展服务有限公司",
+        "contact": "0371-60203853"
+      },
+      {
+        "name": "禾纯展览销售部",
+        "contact": "雷鸣:19970543085(同微信)\n金晨:18259189029(同微信)\n左梦妮:17262114270(同微信)"
+      },
+      {
+        "name": "广东中展众成商务有限公司  ",
+        "contact": "周经理：13250109666 雷经理：13266398666"
+      },
+      {
+        "name": "济南诺威展览有限公司",
+        "contact": "吴聪硕/销售：17754325206（同v）\n\n唐晓雅/销售：17860782200（同v）\n\n马  云/销售：15964271650（同v）"
+      },
+      {
+        "name": "青岛弘瑞国际会展有限公司",
+        "contact": "赵凯风/销售：18053233920（同v）  党晨晨/销售：18253297730（同v）  马清翠/销售：15796217672（同v） 代文超/销售：15905420698（同v）  何 莎/销售：15092127321（同v）"
+      },
+      {
+        "name": "领肯（厦门）会展服务有限公司",
+        "contact": "13599537906"
+      },
+      {
+        "name": "桦盛（北京）国际展览有限公司",
+        "contact": "  10-63724418"
+      },
+      {
+        "name": "青岛弘瑞国际会展有限公司",
+        "contact": "赵凯风/销售:18053233920(同v)\n\n党晨晨/销售:18253297730(同v)\n "
+      },
+      {
+        "name": "北京五洲国际展览有限公司",
+        "contact": "焦彦昌 ：13671066960 同微信牛小青：15320071480 同微信  李昱睿：13388041653 同微信 "
+      },
+      {
+        "name": "上海中驰创展展览服务有限公司",
+        "contact": "18201716141"
+      },
+      {
+        "name": "北京金京诚国际展览有限公司",
+        "contact": "13718493133"
+      },
+      {
+        "name": "天津万顺会展服务有限公司",
+        "contact": "杨杨（15101160380"
+      },
+      {
+        "name": "中国国际贸易促进委员会机械行业分会 ",
+        "contact": "尹健（电话/微信：15810482713、17301065951"
+      }
+    ]
+  },
+  "塑料橡胶": {
+    "expos": [
+      {
+        "name": "德国杜塞尔多夫国际塑料及橡胶展览会（K Show / K Fair）",
+        "frequency": "3年一届",
+        "date": "2028/10/18-10/25",
+        "location": " 杜塞尔多夫 ",
+        "scale": "3200",
+        "website": "www.k-online.com"
+      },
+      {
+        "name": "德国腓特烈港塑料展览会Fakuma",
+        "frequency": "一年一届",
+        "date": "2026/10/12-10/16",
+        "location": " 腓特烈港 ",
+        "scale": "2100",
+        "website": "www.fakuma-messe.de/"
+      },
+      {
+        "name": "意大利米兰塑料橡胶展览会Plast Milan Milan Italy",
+        "frequency": "3年一届",
+        "date": "2026/6/9-6/12",
+        "location": "米兰",
+        "scale": "2000",
+        "website": "/plastonline.org"
+      },
+      {
+        "name": "土耳其伊斯坦布尔橡胶塑料展览会PLAST EURASIA",
+        "frequency": "一年一届",
+        "date": "2026/12/2-12/5",
+        "location": "伊斯坦布尔",
+        "scale": "1503",
+        "website": "www.plasteurasia.com"
+      },
+      {
+        "name": "美国奥兰多塑料橡胶展览会NPE",
+        "frequency": "一年一届",
+        "date": "2027/5/3-5/7",
+        "location": " 奥兰多 ",
+        "scale": "1105",
+        "website": "www.npe.org"
+      },
+      {
+        "name": "墨西哥塑料橡胶展览会PLASTIMAGEN",
+        "frequency": "一年一届",
+        "date": "2026/11/10-11/13",
+        "location": "墨西哥城",
+        "scale": "1000",
+        "website": "www.plastimagen.com.mx"
+      },
+      {
+        "name": "俄罗斯莫斯科橡胶塑料展览会Rosplast",
+        "frequency": "一年一届",
+        "date": "2027/1/26-1/29",
+        "location": "莫斯科",
+        "scale": "1000",
+        "website": "www.rosplast-expo.com/"
+      },
+      {
+        "name": "迪拜塑料橡胶展览会Arab Plast",
+        "frequency": "2年一届",
+        "date": "2027/3/24-3/26",
+        "location": "迪拜",
+        "scale": "900",
+        "website": "www.arabplast.info"
+      },
+      {
+        "name": "印尼雅加达塑料橡胶展览会Plastic Rubber Indonesia",
+        "frequency": "一年一届",
+        "date": "2026/11/18-11/21",
+        "location": "雅加达",
+        "scale": "750",
+        "website": "https://www.plasticsandrubberindonesia.com"
+      },
+      {
+        "name": "巴西圣保罗塑料橡胶展览会Expobor",
+        "frequency": "2年一届",
+        "date": "2026/6/23-6/25",
+        "location": "圣保罗",
+        "scale": "193",
+        "website": "expobor.com.br"
+      }
+    ],
+    "companies": [
+      {
+        "name": "厦门市盈拓商务有限公司",
+        "contact": "17850506086"
+      },
+      {
+        "name": "杜塞尔多夫展览（上海）有限公司",
+        "contact": "021-61698300"
+      },
+      {
+        "name": "北京海河国际展览有限公司",
+        "contact": "18612270765"
+      },
+      {
+        "name": "沃德博森博览服务集团",
+        "contact": "13001175921"
+      },
+      {
+        "name": "北京华盛天扬国际会展",
+        "contact": "010-6800-3666"
+      },
+      {
+        "name": " 厦门闻新会展有限公司",
+        "contact": "18650040848"
+      },
+      {
+        "name": "中世联(北京)国际展览有限公司",
+        "contact": "桑婧:15910758804\n齐玉:19223342023\n杜晓雪:19201197625"
+      },
+      {
+        "name": "北京新叶国际展览有限公司",
+        "contact": "17811980886"
+      },
+      {
+        "name": "上海欧承展览服务有限公司",
+        "contact": "Mary Cao : 136 3651 0495"
+      },
+      {
+        "name": "北京雅展展览服务有限公司",
+        "contact": "010 8460 2766"
+      },
+      {
+        "name": "上海伊点展览",
+        "contact": "13671525881"
+      },
+      {
+        "name": "上海万博宣展览有限公司",
+        "contact": "Angela苏苏 18012102082  \n\nAyla张佳佳 18012103175  \n\n余杰先生 18361772881  "
+      },
+      {
+        "name": "北京叁贰壹零时代国际展览有限公司",
+        "contact": "13621188469"
+      },
+      {
+        "name": "中展远洋商务咨询（北京）公司",
+        "contact": "13260099049"
+      },
+      {
+        "name": "广东斯瑞国际展览广告有限公司",
+        "contact": "18620376963"
+      },
+      {
+        "name": "上海达沃德会展服务有限公司",
+        "contact": "18621090292"
+      },
+      {
+        "name": "北京中领国际展览有限公司",
+        "contact": "13381115886"
+      }
+    ]
+  },
+  "涂料": {
+    "expos": [
+      {
+        "name": "日本涂料展览会Paint & Coating Japan",
+        "frequency": "一年一届",
+        "date": "2026/9/30-10/2",
+        "location": "千叶",
+        "scale": "1330",
+        "website": "www.material-expo.jp/tokyo/ja-jp/visit/coat.html"
+      },
+      {
+        "name": "德国纽伦堡涂料展览会ECS",
+        "frequency": "2年一届",
+        "date": "2027/4/20-4/22",
+        "location": " 纽伦堡 ",
+        "scale": "1200",
+        "website": "www.european-coatings-show.com"
+      },
+      {
+        "name": "德国卡尔斯鲁厄工业涂料展（PaintExpo）",
+        "frequency": "一年一届",
+        "date": "2026/4/4-4/17",
+        "location": "卡尔斯鲁厄",
+        "scale": "430",
+        "website": "www.paintexpo.de/PaintExpo"
+      },
+      {
+        "name": "英国表面处理及涂料展览会Surfex",
+        "frequency": "2年一届",
+        "date": "2026/6/9-6/10",
+        "location": "考文垂",
+        "scale": "268",
+        "website": "www.surfex.co.uk"
+      },
+      {
+        "name": "巴西圣保罗涂料展览会（Abrafati Show）",
+        "frequency": "2年一届",
+        "date": "2027/9/28-9/30",
+        "location": "圣保罗",
+        "scale": "400+",
+        "website": "www.abrafatishow.com.br"
+      },
+      {
+        "name": "韩国涂料展览会COATING KOREA",
+        "frequency": "一年一届",
+        "date": "2026/3/25-3/27",
+        "location": "首尔",
+        "scale": "800",
+        "website": "eng.chemexpokorea.com/5-show-detail/coating-korea"
+      },
+      {
+        "name": "中东涂料展览会Middle East Coatings Show",
+        "frequency": "2年一届",
+        "date": "2026/9/28-9/30",
+        "location": "迪拜",
+        "scale": "400",
+        "website": "www.middleeastcoatingsshow.com"
+      },
+      {
+        "name": "俄罗斯莫斯科涂料展览会Interlakokraska",
+        "frequency": "一年一届",
+        "date": "2027/2/24-2/27",
+        "location": "莫斯科",
+        "scale": "295",
+        "website": "interlakokraska.ru/"
+      },
+      {
+        "name": "德国科隆涂料及装饰材料展览会 FAF",
+        "frequency": "3年一届",
+        "date": "2027/4/20-4/23",
+        "location": "科隆",
+        "scale": "600+",
+        "website": "https://www.faf-messe.de/en/startseite/"
+      },
+      {
+        "name": " 美国涂料展览会American Coatings Show",
+        "frequency": "2年一届",
+        "date": "2026/5/5-5/7",
+        "location": "印第安纳 ",
+        "scale": "588",
+        "website": "american-coatings-show.com"
+      },
+      {
+        "name": " ",
+        "frequency": "",
+        "date": "",
+        "location": "",
+        "scale": "",
+        "website": ""
+      }
+    ],
+    "companies": [
+      {
+        "name": "厦门市盈拓商务有限公司",
+        "contact": "17850506086"
+      },
+      {
+        "name": "上海贸升展览服务有限公司",
+        "contact": "13681776782"
+      },
+      {
+        "name": "厦门闻新会展有限公司",
+        "contact": "18650152571"
+      },
+      {
+        "name": "苏州京成展览有限公司",
+        "contact": "18912623923"
+      },
+      {
+        "name": "东方福泰（北京）国际会展有限公司",
+        "contact": "010-53518898"
+      },
+      {
+        "name": "厦门麦克菲展览有限公司",
+        "contact": "0592-5510686"
+      },
+      {
+        "name": "纽伦堡会展（上海）有限公司",
+        "contact": "021-60361200"
+      },
+      {
+        "name": "中国国际贸易促进委员会化工行业分会",
+        "contact": "010-64274790"
+      },
+      {
+        "name": "中寰方圆（北京）展览信息服务有限公司",
+        "contact": "方蓝13552495067（微信同号）\n\n王璐18611571120（微信同号）\n\n杨丽13693288310（微信同号）"
+      },
+      {
+        "name": "北京盛瑞达国际展览有限公司 ",
+        "contact": "13522814833"
+      },
+      {
+        "name": "北京中商国际展览有限公司",
+        "contact": " 王鸣浩:010-58819066\n周长青:010-58819022\n赵艳超:010-58815150\n常   源:010-58815992\n刘铭慧:010-58815600\n刘鸿彬:010-58815590"
+      },
+      {
+        "name": "北京欧亚商汇国际会展有限公司",
+        "contact": "13641138611"
+      },
+      {
+        "name": "北京普赛尔量子科技有限公司",
+        "contact": "18515110878"
+      },
+      {
+        "name": "北京涂博国际展览有限公司",
+        "contact": " 徐　艳 13911991272"
+      },
+      {
+        "name": "北京环晟世贸国际会展有限公司",
+        "contact": "18800135547"
+      },
+      {
+        "name": "深圳市中亚运通展览服务有限公司",
+        "contact": "13798776518"
+      },
+      {
+        "name": "北京必联国际展览有限公司",
+        "contact": "项东 19322548855"
+      }
+    ]
+  },
+  "电子元器件": {
+    "expos": [
+      {
+        "name": "Electronica — 慕尼黑电子元件与系统展",
+        "frequency": "2年一届",
+        "date": "2026/11/10-11/13",
+        "location": "慕尼黑",
+        "scale": "3486",
+        "website": "electronica.de"
+      },
+      {
+        "name": "日本东京电子元器件材料及生产设备展览会NEPCON JAPAN",
+        "frequency": "一年一届",
+        "date": "2027/2/17-2/19",
+        "location": "东京",
+        "scale": "1800",
+        "website": "/www.nepconjapan.jp"
+      },
+      {
+        "name": "德国慕尼黑电子生产设备展览会Productronica Munich",
+        "frequency": "2年一届",
+        "date": "2027/11/16-11/19",
+        "location": "慕尼黑",
+        "scale": "1600",
+        "website": "www.productronica.de"
+      },
+      {
+        "name": "2026年德国纽伦堡国际嵌入式系统展",
+        "frequency": "一年一届",
+        "date": "2026/3/10-3/12",
+        "location": "纽伦堡",
+        "scale": "1100+",
+        "website": "ww.embedded-world.de"
+      },
+      {
+        "name": "法国全球工业展电子专题展区（GLOBAL INDUSTRY - Electronics Sector）",
+        "frequency": "一年一届",
+        "date": "2026/3/30-4/2",
+        "location": "巴黎",
+        "scale": "1100",
+        "website": "https://www.global-industrie.com/fr/explore-the-show/sectors/electronics/"
+      },
+      {
+        "name": "2026年日本电子高新科技博览会 （CEATEC 2026）",
+        "frequency": "一年一届",
+        "date": "2026/10/13-10/16",
+        "location": "千叶",
+        "scale": "810",
+        "website": "www.ceatec.com"
+      },
+      {
+        "name": "巴西国际电子电力及智能能源展览会FIEE-",
+        "frequency": "2年一届",
+        "date": "2027/9/14-9/17",
+        "location": "圣保罗",
+        "scale": "750",
+        "website": "/www.fiee.com.br/"
+      },
+      {
+        "name": "俄罗斯国际电子元器件及设备展览会",
+        "frequency": "一年一届",
+        "date": "2026/4/14-4/16",
+        "location": "莫斯科",
+        "scale": "700+",
+        "website": "www.expoelectronica.ru"
+      },
+      {
+        "name": "  英国先进制造技术及电子元件展览会Southern Manufacturing & Electronics",
+        "frequency": "一年一届",
+        "date": "2026/5/6-5/7",
+        "location": " 范堡罗国际展览中心",
+        "scale": "566",
+        "website": "ww.southern-manufacturing-electronics.com/"
+      },
+      {
+        "name": "美国半导体展览会SEMICON WEST",
+        "frequency": "一年一届",
+        "date": "2026/10/13-10/15",
+        "location": "加利福尼亚州",
+        "scale": "518",
+        "website": "www.semiconwest.org"
+      }
+    ],
+    "companies": [
+      {
+        "name": "厦门市盈拓商务有限公司",
+        "contact": "17850506086"
+      },
+      {
+        "name": "乐清市康辉展览服务有限公司",
+        "contact": "15858776873"
+      },
+      {
+        "name": "深圳市汇丰展览有限公司",
+        "contact": "19928802567"
+      },
+      {
+        "name": "慕尼黑展览（上海）有限公司",
+        "contact": " 21 2020 5500"
+      },
+      {
+        "name": "中商银（上海）展览有限公司",
+        "contact": "钱经理 ：+86 18970950755"
+      },
+      {
+        "name": "沃德菲（广州）国际会展有限公司",
+        "contact": "辜小姐：13377767859\n孙小姐：18600623765\n张先生：13829750519 "
+      },
+      {
+        "name": "励展（中国）投资有限公司 ",
+        "contact": "86 21 2231 7010"
+      },
+      {
+        "name": "厦门闻新会展有限公司",
+        "contact": "18650152571"
+      },
+      {
+        "name": "纽伦堡会展（上海）有限公司 ",
+        "contact": "021-60361200"
+      },
+      {
+        "name": "上海达欧展览服务有限公司",
+        "contact": "17702195990"
+      },
+      {
+        "name": "中展远洋商务咨询（北京）有限公司",
+        "contact": "13436543604"
+      },
+      {
+        "name": "上海贸升展览服务有限公司",
+        "contact": "13681776782"
+      },
+      {
+        "name": "广州汇连展览服务有限公司",
+        "contact": ""
+      },
+      {
+        "name": "深圳市沃尔德会展策划有限公司",
+        "contact": " Jenny 137 2554 3493"
+      },
+      {
+        "name": "上海贸升展览服务有限公司",
+        "contact": "13681776782"
+      },
+      {
+        "name": "长城国际展览有限责任公司",
+        "contact": "010-88102221"
+      },
+      {
+        "name": "深圳斯沃琪国际展览有限公司",
+        "contact": "18620376963"
+      },
+      {
+        "name": "北京叁贰壹零时代国际展览有限公司",
+        "contact": "13621188469"
+      },
+      {
+        "name": "杭州华妆会展有限公司",
+        "contact": "0571-88965138"
+      },
+      {
+        "name": "北京环晟世贸国际会展有限公司",
+        "contact": "18800135547"
+      },
+      {
+        "name": "东方福泰（北京）国际会展有限公司",
+        "contact": "010-53518898"
+      },
+      {
+        "name": "杭州鼎忻展览有限公司",
+        "contact": "0571-81389435"
+      },
+      {
+        "name": "广东斯瑞国际展览广告有限公司",
+        "contact": "18620376963"
+      },
+      {
+        "name": "禾纯展览（上海）有限公司",
+        "contact": "13262762962"
+      },
+      {
+        "name": "广州汇连展览服务有限公司",
+        "contact": "15622269000"
+      }
+    ]
+  },
+  "无人机": {
+    "expos": [
+      {
+        "name": "法国巴黎航空航天展览会SIAE",
+        "frequency": "2年一届",
+        "date": "2026/6/14-6/20",
+        "location": "巴黎",
+        "scale": "2498",
+        "website": "www.siae.fr"
+      },
+      {
+        "name": ". ILA Berlin – 柏林国际航空航天展",
+        "frequency": "2年一届",
+        "date": "2026/6/10-6/14",
+        "location": "柏林",
+        "scale": "600",
+        "website": "ila‑berlin.de"
+      },
+      {
+        "name": "美国无人机及无人系统展览会（AUVSI XPONENTIAL） —",
+        "frequency": "一年一届",
+        "date": "2026/5/12-5/14",
+        "location": "底特律",
+        "scale": "600",
+        "website": "xponential.org"
+      },
+      {
+        "name": "日本无人机展览会Japan Drone",
+        "frequency": "一年一届",
+        "date": "2026/6/3-6/5",
+        "location": "千叶",
+        "scale": "490",
+        "website": ""
+      },
+      {
+        "name": "美国拉斯维加斯无人机展览会Commercial UAV Expo",
+        "frequency": "一年一届",
+        "date": "2026/9/1-9/3",
+        "location": " 拉斯维加斯 ",
+        "scale": "400+",
+        "website": "www.expouav.com"
+      },
+      {
+        "name": "德国无人机展览会XPONENTIAL Europe",
+        "frequency": "一年一届",
+        "date": "2026/3/24-3/26",
+        "location": "杜塞尔多夫",
+        "scale": "400",
+        "website": ""
+      },
+      {
+        "name": "荷兰阿姆斯特丹国际无人机展览会(ADW)",
+        "frequency": "2年一届",
+        "date": "2026/3/10-3/13",
+        "location": " 阿姆斯特丹 ",
+        "scale": "398",
+        "website": "www.amsterdamdroneweek.com"
+      },
+      {
+        "name": "英国伦敦国际无人机展览会(DRONE EXPO)",
+        "frequency": "一年一届",
+        "date": "2026/9/29-9/30",
+        "location": "伦敦",
+        "scale": "300",
+        "website": "https://www.dronexpo.co.uk"
+      },
+      {
+        "name": "中东无人机展览会UMEX",
+        "frequency": "2年一届",
+        "date": "2028/3/7-3/9",
+        "location": " 阿布扎比",
+        "scale": "300",
+        "website": ""
+      },
+      {
+        "name": "沙特利雅得无人机展览会（SAUDI DRONE EXHIBITION / SADEX）",
+        "frequency": "一年一届",
+        "date": "2026/11/23-11/25",
+        "location": "利雅得",
+        "scale": "250+",
+        "website": "sadex-sa.com"
+      },
+      {
+        "name": "巴西圣保罗国际无人机机器人展览会(DRONESHOW ROBOTICS)",
+        "frequency": "一年一届",
+        "date": "2026/6/16-6/18",
+        "location": "圣保罗",
+        "scale": "150",
+        "website": "droneshowla.com"
+      }
+    ],
+    "companies": [
+      {
+        "name": "厦门市盈拓商务有限公司",
+        "contact": "17850506086"
+      },
+      {
+        "name": "北京爱博亚联展览有限公司",
+        "contact": "010-65885968"
+      },
+      {
+        "name": "中桥国际会展（山东）有限公司",
+        "contact": "13964099080"
+      },
+      {
+        "name": "北京欧亚商汇国际会展有限公司",
+        "contact": "潘先生13641138611"
+      },
+      {
+        "name": "北京景同国际展览有限公司",
+        "contact": "张鹏飞：微信号｜zhangpengfei6984   电话：86-10-63721780"
+      },
+      {
+        "name": "柏林展览 (中国)（",
+        "contact": "关女士 (Gloria)：+86-20-31566104"
+      },
+      {
+        "name": "长城国际展览有限责任公司",
+        "contact": "010-88102221"
+      },
+      {
+        "name": "深圳市中贸商务会展有限公司",
+        "contact": "0755- 28451843\n"
+      },
+      {
+        "name": "中展华港国际展览（北京）有限公司",
+        "contact": " 杨晓彦010 84600331"
+      },
+      {
+        "name": "福建省新天国际会展有限公司",
+        "contact": "肖 倩 电话:0591-28377239 18106942729林佳欣 电话:0591-38258145 18850361803"
+      },
+      {
+        "name": "长城国际展览有限责任公司",
+        "contact": "010-88102221"
+      },
+      {
+        "name": "北京阳光艾克国际展览有限公司",
+        "contact": "13811660837"
+      },
+      {
+        "name": "北京欧亚商汇国际会展有限公司",
+        "contact": "13641138611"
+      },
+      {
+        "name": "上海贸升展览服务有限公司",
+        "contact": "13681776782"
+      },
+      {
+        "name": "厦门闻新会展有限公司",
+        "contact": "18650152571"
+      },
+      {
+        "name": "英诺泰克国际展览（厦门）有限公司",
+        "contact": "18059808838"
+      },
+      {
+        "name": "广州百恩展览有限公司",
+        "contact": "13800000000"
+      }
+    ]
+  },
+  "智能硬件": {
+    "expos": [
+      {
+        "name": "CES — Consumer Electronics Show 美国消费电子展",
+        "frequency": "一年一届",
+        "date": "2027/1/6-1/9",
+        "location": "拉斯维加斯",
+        "scale": "4100",
+        "website": "www.ces.tech"
+      },
+      {
+        "name": "德国汉诺威展览公司德国汉诺威工业展览会 HANNOVER MESSE",
+        "frequency": "1年一届",
+        "date": "2026/4/20-4/24",
+        "location": " 汉诺威",
+        "scale": "4000+",
+        "website": "www.hannovermesse.de"
+      },
+      {
+        "name": "Electronica — 慕尼黑电子元件与系统展",
+        "frequency": "2年一届",
+        "date": "2026/11/10-11/13",
+        "location": "慕尼黑",
+        "scale": "3486",
+        "website": "electronica.de"
+      },
+      {
+        "name": "西班牙巴塞罗那世界移动通讯展览会 MWC",
+        "frequency": "1年一届",
+        "date": "2026/3/2-3/5",
+        "location": "巴塞罗那",
+        "scale": "2953",
+        "website": "www.mwcbarcelona.com"
+      },
+      {
+        "name": "德国柏林国际消费类电子展览会(IFA)",
+        "frequency": "一年一届",
+        "date": "2026/9/4-9/8",
+        "location": "柏林",
+        "scale": "2800",
+        "website": "www.ifa-berlin.com"
+      },
+      {
+        "name": "西班牙欧洲视听技术及系统集成展ISE Integrated Systems Europe",
+        "frequency": "一年一届",
+        "date": "2027/2/2-2/5",
+        "location": "巴塞罗那",
+        "scale": "1700+",
+        "website": "www.iseurope.org"
+      },
+      {
+        "name": "德国纽伦堡工业自动化展览会SPS",
+        "frequency": "一年一届",
+        "date": "2026/11/24-11/26",
+        "location": "纽伦堡",
+        "scale": "1170",
+        "website": "sps.mesago.com"
+      },
+      {
+        "name": "2026年德国纽伦堡国际嵌入式系统展",
+        "frequency": "一年一届",
+        "date": "2026/3/10-3/12",
+        "location": "纽伦堡",
+        "scale": "1100+",
+        "website": "ww.embedded-world.de"
+      },
+      {
+        "name": "2026年日本电子高新科技博览会 （CEATEC 2026）",
+        "frequency": "一年一届",
+        "date": "2026/10/13-10/16",
+        "location": "千叶",
+        "scale": "810",
+        "website": "www.ceatec.com"
+      },
+      {
+        "name": "韩国首尔国际电子展",
+        "frequency": "一年一届",
+        "date": "2026/10/13-10/16",
+        "location": "首尔",
+        "scale": "550",
+        "website": "www.kes.org"
+      }
+    ],
+    "companies": [
+      {
+        "name": "厦门市盈拓商务有限公司",
+        "contact": "17850506086"
+      },
+      {
+        "name": "深圳市优展展览展示有限公司",
+        "contact": "18676757122"
+      },
+      {
+        "name": "厦门孚锐会展有限公司",
+        "contact": "15159248015"
+      },
+      {
+        "name": "厦门新天会展有限公司",
+        "contact": "18906030771"
+      },
+      {
+        "name": "厦门圣达国际会展有限公司",
+        "contact": "0592-2206808"
+      },
+      {
+        "name": "汉诺威米兰展览（上海）有限公司",
+        "contact": "021-20557180"
+      },
+      {
+        "name": "上海达欧展览服务有限公司",
+        "contact": "17702195990"
+      },
+      {
+        "name": "上海欧承展览服务有限公司",
+        "contact": "Mary Cao : 136 3651 0495"
+      },
+      {
+        "name": "青岛兴业会展服务有限公司",
+        "contact": "13280872558"
+      },
+      {
+        "name": "中贸慕尼黑展览（上海）有限公司",
+        "contact": "021-23521038"
+      },
+      {
+        "name": "中邮国际展览广告有限公司",
+        "contact": "010-6641-7287"
+      },
+      {
+        "name": "广东斯瑞国际展览广告有限公司",
+        "contact": "18620376963"
+      },
+      {
+        "name": "上海中驰创展展览服务有限公司",
+        "contact": "18201716141"
+      },
+      {
+        "name": "广州中际展览策划有限公司",
+        "contact": "18621090292"
+      },
+      {
+        "name": "禾纯展览（上海）有限公司",
+        "contact": "小林 19970543085"
+      },
+      {
+        "name": "深圳斯沃琪国际展览有限公司",
+        "contact": "18620376963"
+      },
+      {
+        "name": "悟空国际展览（北京）有限公司",
+        "contact": "18910317189"
+      },
+      {
+        "name": "中国国际贸易促进委员会化工行业分会",
+        "contact": "曲秀芬010-84250397 / 18910766610"
+      },
+      {
+        "name": "视展国际展览（山东）有限公司",
+        "contact": "黄自坤 13581831936 \n王晓娜 18353120087"
+      },
+      {
+        "name": "中企时代（北京）国际展览有限公司",
+        "contact": "57329403"
+      },
+      {
+        "name": "上海瑞徕泊商务展览有限公司",
+        "contact": "18519589546"
+      },
+      {
+        "name": "北京沃德博森国际商务展览有限公司",
+        "contact": "010-89353001"
+      },
+      {
+        "name": "辽宁诚誉国际商务会展服务有限公司",
+        "contact": "陈   彬 15998219472\n周子龙 18624013311"
+      },
+      {
+        "name": "纽伦堡会展（上海）有限公司 ",
+        "contact": "021-60361200"
+      },
+      {
+        "name": "厦门麦克菲展览有限公司",
+        "contact": "0592-5510686"
+      }
+    ]
+  },
+  "焊接切割": {
+    "expos": [
+      {
+        "name": "德国汉诺威欧洲金属板材加工展（EUROBLECH）",
+        "frequency": "2年一届",
+        "date": "2026/10/21-10/23",
+        "location": "汉诺威",
+        "scale": "1505",
+        "website": "www.euroblech.com"
+      },
+      {
+        "name": "美国金属加工及焊接展（FABTECH）",
+        "frequency": "一年一届",
+        "date": "2026/10/21-10/23",
+        "location": "拉斯维加斯",
+        "scale": "1470",
+        "website": "www.fabtechexpo.com"
+      },
+      {
+        "name": "2027德国斯图加特焊接切割展览会",
+        "frequency": "2年一届",
+        "date": "2026/10/26-10/29",
+        "location": " 斯图加特 ",
+        "scale": "1445",
+        "website": "www.schweisstec-messe.de/"
+      },
+      {
+        "name": "印尼雅加达焊接展（Manufacturing Indonesia）",
+        "frequency": "一年一届",
+        "date": "2026/12/2-12/5",
+        "location": "雅加达",
+        "scale": "1375",
+        "website": "www.manufacturingindonesia.com"
+      },
+      {
+        "name": "巴西圣保罗工业展（FEIMEC）",
+        "frequency": "2年一届",
+        "date": "2026/5/5-5/9",
+        "location": "圣保罗",
+        "scale": "1100",
+        "website": "www.feimec.com.br"
+      },
+      {
+        "name": "土耳其伊斯坦布尔机床及金属加工展（Maktek Eurasia）",
+        "frequency": "2年一届",
+        "date": "2026/9/28-10/3",
+        "location": "伊斯坦布尔",
+        "scale": "1047",
+        "website": "www.maktekfuari.com"
+      },
+      {
+        "name": "德国埃森焊接与切割展",
+        "frequency": "4年一届",
+        "date": "2029/9/17-9/21",
+        "location": "埃森",
+        "scale": "834",
+        "website": "www.schweissen-schneiden.com"
+      },
+      {
+        "name": " 意大利米兰金属板材加工技术展览会 Lamiera",
+        "frequency": "2年一届",
+        "date": "2017/5/11-5/14",
+        "location": "米兰",
+        "scale": "480",
+        "website": "www.lamiera.net/"
+      },
+      {
+        "name": "墨西哥金属加工及焊接展（FABTECH Mexico）",
+        "frequency": "一年一届",
+        "date": "2026/5/12-5/14",
+        "location": " 蒙特雷 ",
+        "scale": "450",
+        "website": "mexico.fabtechexpo.com"
+      },
+      {
+        "name": "法国巴黎国际焊接和切割设备及技术展览会(SOUDAGE)",
+        "frequency": "2年一届",
+        "date": "2026/3/30-4/2",
+        "location": "巴黎",
+        "scale": "418",
+        "website": "www.global-industrie.com"
+      }
+    ],
+    "companies": [
+      {
+        "name": "厦门市盈拓商务有限公司",
+        "contact": "17850506086"
+      },
+      {
+        "name": "优德展(北京)商务咨询有限公司",
+        "contact": "金属加工组联系人：张女士 16770176213 "
+      },
+      {
+        "name": "北京万鑫众城国际展览有限公司",
+        "contact": "13671112710"
+      },
+      {
+        "name": "北京中商国际展览有限公司",
+        "contact": "周长青 010-58819022\n赵艳超 010-58815150\n姜云利 010-58815590\n张晓露 010-58819166"
+      },
+      {
+        "name": "中展远洋商务咨询（北京）有限公司",
+        "contact": "13436543604"
+      },
+      {
+        "name": "上海中驰创展展览服务有限公司",
+        "contact": "18201716141"
+      },
+      {
+        "name": "北京宏东商务服务有限公司",
+        "contact": " +86 10 81505281    "
+      },
+      {
+        "name": "厦门闻新会展有限公司",
+        "contact": " "
+      },
+      {
+        "name": "英诺泰克国际展览（厦门）有限公司",
+        "contact": "18059808838"
+      },
+      {
+        "name": "北京欧亚商汇国际会展有限公司 ",
+        "contact": "潘先生13641138611"
+      },
+      {
+        "name": "西麦克国际展览有限责任公司",
+        "contact": "010-63452258"
+      },
+      {
+        "name": "丝路金桥（北京）国际展览有限公司",
+        "contact": "010-67323744"
+      },
+      {
+        "name": "北京中企达国际展览服务有限公司",
+        "contact": "13439461012"
+      },
+      {
+        "name": "深圳亿同国际展览有限公司",
+        "contact": "188 1001 3868"
+      },
+      {
+        "name": "北京毅拓国际展览有限责任公司",
+        "contact": " 15523270276（周）\n\n13911898902（白）\n\n  18610488737（王）  \n\n17623015465（唐）\n\n13911898902（张）"
+      },
+      {
+        "name": "深圳斯沃琪国际展览有限公司",
+        "contact": "18620376963"
+      },
+      {
+        "name": "中国机械贸促会",
+        "contact": "联系人：郭艳鹏\n电话：15811095578（"
+      },
+      {
+        "name": "东方福泰（北京）国际会展有限公司",
+        "contact": "010-53518898"
+      },
+      {
+        "name": "广东斯瑞国际展览广告有限公司",
+        "contact": "400-800-8242"
+      }
+    ]
+  },
+  "机床": {
+    "expos": [
+      {
+        "name": "泰国曼谷机床及金属加工展览会 MTA",
+        "frequency": "一年一届",
+        "date": "2026/5/13-5/16",
+        "location": "曼谷",
+        "scale": "2000+",
+        "website": "www.intermachshow.com/"
+      },
+      {
+        "name": "美国芝加哥国际制造技术展览会（IMTS",
+        "frequency": "2年一届",
+        "date": "2026/9/14-9/19",
+        "location": "芝加哥",
+        "scale": "1737",
+        "website": "www.imts.com"
+      },
+      {
+        "name": "德国汉诺威国际欧洲机床展览会(EMO HANNOVER)",
+        "frequency": "2年一届",
+        "date": "2027 年9月",
+        "location": "汉诺威",
+        "scale": "1634",
+        "website": "https://www.emo‑hannover.de"
+      },
+      {
+        "name": "印尼雅加达机床及金属加工展览会",
+        "frequency": "一年一届",
+        "date": "2026/12/2-12/5",
+        "location": "雅加达",
+        "scale": "1375",
+        "website": "www.machinetoolindonesia.com"
+      },
+      {
+        "name": "韩国首尔机床展览会 SIMTOS",
+        "frequency": "2年一届",
+        "date": "2026/4/3-4/7",
+        "location": "首尔",
+        "scale": "1300",
+        "website": "https://simtos.org/"
+      },
+      {
+        "name": " 日本东京机床展览会 JIMTOF",
+        "frequency": "2年一届",
+        "date": "2026/10/26-10/31",
+        "location": "东京",
+        "scale": "1268",
+        "website": "www.jimtof.org"
+      },
+      {
+        "name": "俄罗斯机床及金属加工展览会 METALLOOBRABOTKA",
+        "frequency": "一年一届",
+        "date": "2026/5/12-5/15",
+        "location": "莫斯科",
+        "scale": "1200",
+        "website": "www.metobr-expo.ru"
+      },
+      {
+        "name": "土耳其机床及金属加工展览会 Maktek Eurasia",
+        "frequency": "2年一届",
+        "date": "2026/9/28-10/3",
+        "location": "伊斯坦布尔",
+        "scale": "1049",
+        "website": "www.maktekfuari.com"
+      },
+      {
+        "name": "巴西工业自动化及机床展览会 EXPOMAFE",
+        "frequency": "2年一届",
+        "date": "2027/5/4-5/8",
+        "location": "圣保罗",
+        "scale": "800",
+        "website": "www.expomafe.com.br"
+      },
+      {
+        "name": "印度新德里机床展览会 AMTEX",
+        "frequency": "2年一届",
+        "date": "2026/7/24-7/27",
+        "location": "新德里",
+        "scale": "500+",
+        "website": "www.amtex-expo.com"
+      },
+      {
+        "name": "埃及金属加工及机床展览会 FABEX",
+        "frequency": "一年一届",
+        "date": "2026/9/6-9/8",
+        "location": "埃及",
+        "scale": "400",
+        "website": "/www.metalsteelegy.com"
+      }
+    ],
+    "companies": [
+      {
+        "name": "北京沃德博森国际商务展览有限公司",
+        "contact": "010-89353001"
+      },
+      {
+        "name": "英诺泰克国际展览（厦门）有限公司",
+        "contact": "18059808838"
+      },
+      {
+        "name": "北京中企达国际展览服务有限公司",
+        "contact": "13816631479"
+      },
+      {
+        "name": "深圳斯沃琪国际展览有限公司",
+        "contact": "18620376963"
+      },
+      {
+        "name": "北京恒展展览有限公司",
+        "contact": "13910393755"
+      },
+      {
+        "name": "深圳市环球行会展服务有限公司",
+        "contact": "13928484782"
+      },
+      {
+        "name": "青岛兴业会展服务有限公司",
+        "contact": "13280872558、15859219626"
+      },
+      {
+        "name": "上海中驰创展展览服务有限公司",
+        "contact": "18201716141"
+      },
+      {
+        "name": "成都华睿腾展览有限公司",
+        "contact": "028-83104202"
+      },
+      {
+        "name": "上海贸升展览服务有限公司",
+        "contact": "13681776782"
+      },
+      {
+        "name": " 北京盛瑞达国际展览有限公司",
+        "contact": "13522814833"
+      },
+      {
+        "name": "北京宏东商务服务有限公司",
+        "contact": "86 010 81505281  "
+      },
+      {
+        "name": "北京优利特会展",
+        "contact": "010-68817685"
+      },
+      {
+        "name": "浙江天启展览有限公司",
+        "contact": "0571-89774880"
+      },
+      {
+        "name": "东方福泰（北京）国际会展有限公司 ",
+        "contact": "10-53518898-8899"
+      }
+    ]
+  }
+};
+
+        function showIndustry(industryName) {
+            const data = industryData[industryName];
+            if (!data) return;
+
+            // 设置标题
+            document.getElementById('industry-title').textContent = industryName + ' - 展会列表';
+
+            // 生成展会卡片
+            const exposContainer = document.getElementById('expos-container');
+            exposContainer.innerHTML = '';
+
+            data.expos.forEach((expo, index) => {
+                const website = expo.website ? expo.website.trim() : '';
+                const hasWebsite = website && website !== 'nan' && website !== '';
+
+                const nameHtml = hasWebsite 
+                    ? `<a href="${website}" target="_blank" rel="noopener noreferrer">${expo.name} ↗</a>`
+                    : expo.name;
+
+                const card = document.createElement('div');
+                card.className = 'expo-card';
+                card.innerHTML = `
+                    <h4>${nameHtml}</h4>
+                    <div class="expo-info">
+                        <div class="expo-info-item">
+                            <span class="label">届数</span>
+                            <span class="value">${expo.frequency || '-'}</span>
+                        </div>
+                        <div class="expo-info-item">
+                            <span class="label">举办地点</span>
+                            <span class="value">${expo.location || '-'}</span>
+                        </div>
+                        <div class="expo-info-item full-width">
+                            <span class="label">举办时间</span>
+                            <span class="value">${expo.date || '-'}</span>
+                        </div>
+                        <div class="expo-info-item">
+                            <span class="label">展商规模</span>
+                            <span class="value">${expo.scale || '-'}</span>
+                        </div>
+                    </div>
+                `;
+                exposContainer.appendChild(card);
+            });
+
+            // 生成公司表格
+            const companiesContainer = document.getElementById('companies-container');
+            companiesContainer.innerHTML = '';
+
+            data.companies.forEach((company, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td class="company-name">${company.name}</td>
+                    <td class="contact-info">${company.contact || '-'}</td>
+                `;
+                companiesContainer.appendChild(row);
+            });
+
+            // 切换页面显示
+            document.getElementById('home-page').style.display = 'none';
+            document.getElementById('detail-page').classList.add('active');
+
+            // 滚动到顶部
+            window.scrollTo(0, 0);
+        }
+
+        function showHome() {
+            document.getElementById('home-page').style.display = 'block';
+            document.getElementById('detail-page').classList.remove('active');
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>

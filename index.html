@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国际展会信息导航</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 头部区域 - 包含标题和搜索 */
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 30px 20px;
+        }
+
+        header {
+            color: white;
+            flex: 1;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* 搜索框样式 */
+        .search-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px 50px 14px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.95);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.3);
+            background: white;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .search-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        /* 搜索结果弹窗 */
+        .search-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .search-modal.active {
+            display: block;
+        }
+
+        .search-modal-content {
+            max-width: 900px;
+            margin: 60px auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .search-modal-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-modal-header h3 {
+            color: white;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-modal {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+
+        .search-modal-body {
+            padding: 20px 30px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .search-stats {
+            color: #666;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .search-result-section {
+            margin-bottom: 25px;
+        }
+
+        .search-result-section h4 {
+            color: #667eea;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-result-item {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid #667eea;
+        }
+
+        .search-result-item:hover {
+            background: #eef0ff;
+            transform: translateX(5px);
+        }
+
+        .search-result-item .title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .search-result-item .meta {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .search-result-item .highlight {
+            background: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+        }
+
+        .no-results .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* 加载状态 */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .loading .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: rgba(255,100,100,0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        /* 页面切换动画 */
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 返回按钮 */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        /* 首页 - 大行业卡片 */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .category-card .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .category-card h3 {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .category-card .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .category-card .stats span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* 细分行业页面 */
+        .industries-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            padding: 20px 0;
+        }
+
+        .industry-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 3px solid #667eea;
+        }
+
+        .industry-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .industry-card h4 {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .industry-card .stats {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        /* 标题栏 */
+        .section-title {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .section-title h2 {
+            color: #333;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* 展会卡片 */
+        .expos-section {
+            margin-bottom: 40px;
+        }
+
+        .expos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .expo-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .expo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .expo-card h4 {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .expo-card h4 a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .expo-card h4 a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .expo-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .expo-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .expo-info-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .expo-info-item .label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .expo-info-item .value {
+            font-size: 0.95rem;
+            color: #444;
+            font-weight: 500;
+        }
+
+        /* 公司表格 */
+        .companies-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        .companies-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .companies-table th,
+        .companies-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .companies-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .companies-table th:first-child {
+            border-radius: 8px 0 0 0;
+        }
+
+        .companies-table th:last-child {
+            border-radius: 0 8px 0 0;
+        }
+
+        .companies-table tr:hover {
+            background: #f8f9ff;
+        }
+
+        .companies-table td {
+            color: #444;
+            font-size: 0.95rem;
+        }
+
+        .companies-table .company-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .companies-table .contact-info {
+            color: #667eea;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .companies-table .wechat-info {
+            color: #07c160;
+            font-size: 0.9rem;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .header-section {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            header h1 {
+                font-size: 1.6rem;
+            }
+
+            .search-container {
+                max-width: 100%;
+            }
+
+            .search-modal-content {
+                margin: 20px auto;
+            }
+
+            .categories-grid,
+            .industries-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .expos-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .expo-info {
+                grid-template-columns: 1fr;
+            }
+
+            .companies-table {
+                font-size: 0.85rem;
+            }
+
+            .companies-table th,
+            .companies-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 - 标题和搜索 -->
+        <div class="header-section">
+            <header>
+                <h1>🌍 国际展会信息导航</h1>
+                <p>全球650+国际展会，覆盖12大行业领域</p>
+            </header>
+
+            <!-- 搜索框 -->
+            <div class="search-container">
+                <input type="text" class="search-box" id="searchInput" placeholder="搜索展会、公司、公众号..." autocomplete="off">
+                <button class="search-btn" onclick="performSearch()">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 加载状态 -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>正在加载数据...</p>
+        </div>
+
+        <!-- 错误提示 -->
+        <div id="error" class="error" style="display: none;">
+            <p>⚠️ 数据加载失败，请刷新页面重试</p>
+        </div>
+
+        <!-- 首页 - 大行业列表 -->
+        <div id="home-page" class="page">
+            <div class="categories-grid" id="categories-grid">
+                <!-- 大行业卡片将动态生成 -->
+            </div>
+        </div>
+
+        <!-- 细分行业页 -->
+        <div id="industries-page" class="page">
+            <button class="back-btn" onclick="showHome()">
+                ← 返回行业分类
+            </button>
+
+            <div class="section-title">
+                <h2><span id="category-icon">🏭</span> <span id="category-title">细分行业</span></h2>
+            </div>
+
+            <div class="industries-grid" id="industries-container">
+                <!-- 细分行业卡片将动态生成 -->
+            </div>
+        </div>
+
+        <!-- 详情页 - 展会和公司 -->
+        <div id="detail-page" class="page">
+            <button class="back-btn" onclick="showIndustries()">
+                ← 返回细分行业
+            </button>
+
+            <div class="section-title">
+                <h2>📋 <span id="industry-title">展会列表</span></h2>
+            </div>
+
+            <div class="expos-section">
+                <div id="expos-container" class="expos-grid">
+                    <!-- 展会卡片将在这里动态生成 -->
+                </div>
+            </div>
+
+            <div class="section-title">
+                <h2>🏢 展览服务公司</h2>
+            </div>
+
+            <div class="companies-section">
+                <table class="companies-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">序号</th>
+                            <th>公司名称</th>
+                            <th>联系方式</th>
+                            <th>公众号</th>
+                        </tr>
+                    </thead>
+                    <tbody id="companies-container">
+                        <!-- 公司信息将在这里动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 搜索结果弹窗 -->
+    <div id="searchModal" class="search-modal" onclick="closeSearchModal(event)">
+        <div class="search-modal-content" onclick="event.stopPropagation()">
+            <div class="search-modal-header">
+                <h3>🔍 搜索结果</h3>
+                <button class="close-modal" onclick="closeSearchModal()">&times;</button>
+            </div>
+            <div class="search-modal-body" id="searchResults">
+                <!-- 搜索结果将在这里显示 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        // 全局数据存储
+        let appData = null;
+        let categoriesMap = {};
+        let currentCategoryId = null;
+        let industriesMap = {};
+        let searchIndex = []; // 搜索索引
+
+        // 从JSON文件加载数据
+        async function loadData() {
+            try {
+                const response = await fetch('exhibition_data.json');
+                if (!response.ok) {
+                    throw new Error('Failed to load data');
+                }
+                const data = await response.json();
+                appData = data;
+
+                // 创建映射
+                data.categories.forEach(category => {
+                    categoriesMap[category.id] = category;
+                    category.industries.forEach(industry => {
+                        industriesMap[industry.name] = industry;
+                        industry.categoryId = category.id;
+                        industry.categoryName = category.name;
+                    });
+                });
+
+                // 构建搜索索引
+                buildSearchIndex();
+
+                // 隐藏加载状态，显示首页
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('home-page').classList.add('active');
+
+                // 渲染大行业卡片
+                renderCategories(data.categories);
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+            }
+        }
+
+        // 构建搜索索引
+        function buildSearchIndex() {
+            searchIndex = [];
+
+            appData.categories.forEach(category => {
+                category.industries.forEach(industry => {
+                    // 索引展会
+                    industry.expos.forEach(expo => {
+                        searchIndex.push({
+                            type: 'expo',
+                            title: expo.name,
+                            category: category.name,
+                            industry: industry.name,
+                            data: expo,
+                            searchText: (expo.name + ' ' + expo.location + ' ' + expo.date).toLowerCase()
+                        });
+                    });
+
+                    // 索引公司
+                    industry.companies.forEach(company => {
+                        searchIndex.push({
+                            type: 'company',
+                            title: company.name,
+                            category: category.name,
+                            industry: industry.name,
+                            data: company,
+                            searchText: (company.name + ' ' + company.contact + ' ' + company.wechat).toLowerCase()
+                        });
+                    });
+                });
+            });
+
+            console.log(`搜索索引构建完成: ${searchIndex.length} 条记录`);
+        }
+
+        // 执行搜索
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) return;
+
+            const lowerQuery = query.toLowerCase();
+            const results = searchIndex.filter(item => item.searchText.includes(lowerQuery));
+
+            displaySearchResults(results, query);
+        }
+
+        // 显示搜索结果
+        function displaySearchResults(results, query) {
+            const modal = document.getElementById('searchModal');
+            const container = document.getElementById('searchResults');
+
+            // 分类统计
+            const expoResults = results.filter(r => r.type === 'expo');
+            const companyResults = results.filter(r => r.type === 'company');
+
+            let html = '';
+
+            // 统计信息
+            html += `<div class="search-stats">
+                找到 <strong>${results.length}</strong> 个结果 
+                (展会: ${expoResults.length}, 公司: ${companyResults.length})
+            </div>`;
+
+            if (results.length === 0) {
+                html += `
+                    <div class="no-results">
+                        <div class="icon">🔍</div>
+                        <p>未找到包含 "${escapeHtml(query)}" 的结果</p>
+                        <p style="font-size: 0.9rem; margin-top: 10px;">请尝试其他关键词</p>
+                    </div>
+                `;
+            } else {
+                // 展会结果
+                if (expoResults.length > 0) {
+                    html += `<div class="search-result-section">
+                        <h4>📋 展会 (${expoResults.length})</h4>`;
+
+                    expoResults.slice(0, 10).forEach(item => {
+                        html += `
+                            <div class="search-result-item" onclick="goToExpo('${item.category}', '${item.industry}', '${escapeJs(item.title)}')">
+                                <div class="title">${highlightText(item.title, query)}</div>
+                                <div class="meta">${item.category} > ${item.industry} | 📍 ${item.data.location || '-'} | 📅 ${item.data.date || '-'}</div>
+                            </div>
+                        `;
+                    });
+
+                    if (expoResults.length > 10) {
+                        html += `<div style="text-align: center; color: #888; padding: 10px;">还有 ${expoResults.length - 10} 个展会结果...</div>`;
+                    }
+
+                    html += `</div>`;
+                }
+
+                // 公司结果
+                if (companyResults.length > 0) {
+                    html += `<div class="search-result-section">
+                        <h4>🏢 展览公司 (${companyResults.length})</h4>`;
+
+                    companyResults.slice(0, 10).forEach(item => {
+                        html += `
+                            <div class="search-result-item" onclick="goToCompany('${item.category}', '${item.industry}')">
+                                <div class="title">${highlightText(item.title, query)}</div>
+                                <div class="meta">${item.category} > ${item.industry} | 📞 ${item.data.contact || '-'} | 💬 ${item.data.wechat || '-'}</div>
+                            </div>
+                        `;
+                    });
+
+                    if (companyResults.length > 10) {
+                        html += `<div style="text-align: center; color: #888; padding: 10px;">还有 ${companyResults.length - 10} 个公司结果...</div>`;
+                    }
+
+                    html += `</div>`;
+                }
+            }
+
+            container.innerHTML = html;
+            modal.classList.add('active');
+        }
+
+        // 高亮搜索关键词
+        function highlightText(text, query) {
+            if (!text) return '-';
+            const regex = new RegExp(`(${escapeRegExp(query)})`, 'gi');
+            return escapeHtml(text).replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        // 转义HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 转义正则特殊字符
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        // 转义JS字符串
+        function escapeJs(str) {
+            return str.replace(/'/g, "\'").replace(/"/g, '\"');
+        }
+
+        // 跳转到展会详情
+        function goToExpo(categoryName, industryName, expoName) {
+            closeSearchModal();
+
+            // 找到对应的category和industry
+            const category = appData.categories.find(c => c.name === categoryName);
+            if (!category) return;
+
+            const industry = category.industries.find(i => i.name === industryName);
+            if (!industry) return;
+
+            // 设置当前分类
+            currentCategoryId = category.id;
+
+            // 先显示细分行业页
+            showIndustriesPage(category.id);
+
+            // 然后显示详情页
+            setTimeout(() => {
+                showIndustryDetail(industryName);
+
+                // 高亮对应的展会
+                setTimeout(() => {
+                    const expoCards = document.querySelectorAll('.expo-card');
+                    expoCards.forEach(card => {
+                        const title = card.querySelector('h4');
+                        if (title && title.textContent.includes(expoName.replace(/\'/g, "'"))) {
+                            card.style.border = '3px solid #ff6b6b';
+                            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    });
+                }, 300);
+            }, 300);
+        }
+
+        // 跳转到公司列表
+        function goToCompany(categoryName, industryName) {
+            closeSearchModal();
+
+            const category = appData.categories.find(c => c.name === categoryName);
+            if (!category) return;
+
+            currentCategoryId = category.id;
+
+            showIndustriesPage(category.id);
+            setTimeout(() => {
+                showIndustryDetail(industryName);
+                // 滚动到公司表格
+                setTimeout(() => {
+                    document.querySelector('.companies-section').scrollIntoView({ behavior: 'smooth' });
+                }, 300);
+            }, 300);
+        }
+
+        // 关闭搜索弹窗
+        function closeSearchModal(event) {
+            if (!event || event.target.id === 'searchModal' || event.target.classList.contains('close-modal')) {
+                document.getElementById('searchModal').classList.remove('active');
+            }
+        }
+
+        // 搜索框回车事件
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        performSearch();
+                    }
+                });
+            }
+        });
+
+        // 渲染大行业卡片
+        function renderCategories(categories) {
+            const container = document.getElementById('categories-grid');
+            container.innerHTML = '';
+
+            categories.forEach(category => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.onclick = () => showIndustriesPage(category.id);
+                card.innerHTML = `
+                    <div class="icon">${category.icon}</div>
+                    <h3>${category.name}</h3>
+                    <div class="stats">
+                        <span>📁 ${category.industries.length} 个细分</span>
+                        <span>📋 ${category.expo_count} 个展会</span>
+                        <span>🏢 ${category.company_count} 家公司</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 显示细分行业页
+        function showIndustriesPage(categoryId) {
+            const category = categoriesMap[categoryId];
+            if (!category) return;
+
+            currentCategoryId = categoryId;
+
+            document.getElementById('category-icon').textContent = category.icon;
+            document.getElementById('category-title').textContent = category.name + ' - 细分行业';
+
+            const container = document.getElementById('industries-container');
+            container.innerHTML = '';
+
+            category.industries.forEach(industry => {
+                const card = document.createElement('div');
+                card.className = 'industry-card';
+                card.onclick = () => showIndustryDetail(industry.name);
+                card.innerHTML = `
+                    <h4>${industry.name}</h4>
+                    <div class="stats">
+                        📋 ${industry.expos.length} 个展会 | 🏢 ${industry.companies.length} 家公司
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('industries-page').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // 显示行业详情
+        function showIndustryDetail(industryName) {
+            const industry = industriesMap[industryName];
+            if (!industry) return;
+
+            document.getElementById('industry-title').textContent = industryName + ' - 展会列表';
+
+            // 生成展会卡片
+            const exposContainer = document.getElementById('expos-container');
+            exposContainer.innerHTML = '';
+
+            industry.expos.forEach((expo, index) => {
+                const website = expo.website || '';
+                const hasWebsite = website && website.startsWith('http');
+
+                const nameHtml = hasWebsite 
+                    ? `<a href="${website}" target="_blank" rel="noopener noreferrer">${expo.name} ↗</a>`
+                    : expo.name;
+
+                const card = document.createElement('div');
+                card.className = 'expo-card';
+                card.innerHTML = `
+                    <h4>${nameHtml}</h4>
+                    <div class="expo-info">
+                        <div class="expo-info-item">
+                            <span class="label">届数</span>
+                            <span class="value">${expo.frequency || '-'}</span>
+                        </div>
+                        <div class="expo-info-item">
+                            <span class="label">举办地点</span>
+                            <span class="value">${expo.location || '-'}</span>
+                        </div>
+                        <div class="expo-info-item full-width">
+                            <span class="label">举办时间</span>
+                            <span class="value">${expo.date || '-'}</span>
+                        </div>
+                        <div class="expo-info-item">
+                            <span class="label">展商规模</span>
+                            <span class="value">${expo.scale || '-'}</span>
+                        </div>
+                    </div>
+                `;
+                exposContainer.appendChild(card);
+            });
+
+            // 生成公司表格
+            const companiesContainer = document.getElementById('companies-container');
+            companiesContainer.innerHTML = '';
+
+            industry.companies.forEach((company, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td class="company-name">${company.name}</td>
+                    <td class="contact-info">${company.contact || '-'}</td>
+                    <td class="wechat-info">${company.wechat || '-'}</td>
+                `;
+                companiesContainer.appendChild(row);
+            });
+
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('detail-page').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // 返回首页
+        function showHome() {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('home-page').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // 返回细分行业页
+        function showIndustries() {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('industries-page').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // 页面加载时自动获取数据
+        document.addEventListener('DOMContentLoaded', loadData);
+    </script>
+</body>
+</html>

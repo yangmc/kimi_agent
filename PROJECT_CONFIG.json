@@ -1,0 +1,197 @@
+{
+  "project": {
+    "name": "国际展会信息导航网站",
+    "version": "2.0",
+    "created_at": "2025-03-16",
+    "description": "全球国际展会信息平台，按12大行业分类展示展会和展览公司信息"
+  },
+  "data_protocol": {
+    "version": "2.0",
+    "format": "JSON",
+    "structure": {
+      "metadata": {
+        "version": "数据版本",
+        "last_updated": "最后更新时间",
+        "description": "数据描述",
+        "total_categories": "大行业数量",
+        "total_industries": "细分行业数量",
+        "total_expos": "展会总数",
+        "total_companies": "公司总数"
+      },
+      "categories": [
+        {
+          "id": "大行业英文标识符",
+          "name": "大行业中文名称",
+          "icon": "行业emoji图标",
+          "expo_count": "展会数量",
+          "company_count": "公司数量",
+          "industries": [
+            {
+              "name": "细分行业名称",
+              "expos": [
+                {
+                  "name": "展会名称",
+                  "frequency": "届数（如：一年一届、2年一届）",
+                  "date": "举办时间",
+                  "location": "举办地点",
+                  "scale": "展商规模（参展商数量）",
+                  "website": "官网URL（必须包含https://前缀）"
+                }
+              ],
+              "companies": [
+                {
+                  "name": "公司名称",
+                  "contact": "联系方式",
+                  "wechat": "公众号"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "category_mapping": {
+    "重工业与机械制造": {
+      "icon": "⚙️",
+      "industries": ["机械", "工业机械", "机床", "机床展", "金属", "五金", "焊接切割", "矿业", "工业", "工业自动化与机器人展会", "包装机械展", "印刷机械展"]
+    },
+    "建筑与建材": {
+      "icon": "🏗️",
+      "industries": ["建材", "石材", "暖通", "照明", "家具", "家居", "木业", "林业", "公共工程"]
+    },
+    "能源与电力": {
+      "icon": "⚡",
+      "industries": ["能源", "电力", "环保"]
+    },
+    "化工与材料": {
+      "icon": "⚗️",
+      "industries": ["化工", "精细化工", "塑料橡胶", "涂料", "纸业"]
+    },
+    "包装与印刷": {
+      "icon": "📦",
+      "industries": ["包装", "印刷", "包装与印刷类", "印刷机械展", "包装机械展"]
+    },
+    "电子与科技": {
+      "icon": "💻",
+      "industries": ["消费电子", "电子元器件", "智能硬件", "计算机", "软件", "通讯", "无人机", "航空航天"]
+    },
+    "消费品与零售": {
+      "icon": "🛍️",
+      "industries": ["消费品", "礼品", "办公用品", "家电", "宠物用品", "钓具", "殡葬品"]
+    },
+    "时尚与服饰": {
+      "icon": "👗",
+      "industries": ["服饰", "鞋革", "珠宝首饰"]
+    },
+    "服务业": {
+      "icon": "🏨",
+      "industries": ["旅游", "酒店", "物流运输", "安防", "安全", "质量", "教育", "广告", "媒体"]
+    },
+    "农业与食品": {
+      "icon": "🌾",
+      "industries": ["农业"]
+    },
+    "文化与艺术": {
+      "icon": "🎨",
+      "industries": ["艺术", "设计", "图书", "历史"]
+    },
+    "海事": {
+      "icon": "⚓",
+      "industries": ["海事"]
+    }
+  },
+  "excel_format": {
+    "sheet_structure": {
+      "description": "每个Sheet代表一个细分行业",
+      "expo_section": {
+        "header_row": "以'序号'开头的行",
+        "columns": ["序号", "展会名称", "届数", "举办时间", "举办地点", "展商规模（最近一次参展商数量）", "备注（数据来源）", "官网"]
+      },
+      "company_section": {
+        "header_row": "第二个以'序号'开头的行",
+        "columns": ["序号", "公司名称", "基本介绍", "参保人数", "公众号", "联系方式", "备注", "联系人", "法人"]
+      }
+    },
+    "skip_sheets": ["Sheet1", "Sheet2", "示例"]
+  },
+  "file_structure": {
+    "output_directory": "/mnt/okcomputer/output/",
+    "files": [
+      {
+        "name": "index.html",
+        "description": "网站主页面（三级导航结构）",
+        "type": "html"
+      },
+      {
+        "name": "exhibition_data.json",
+        "description": "展会数据JSON文件（页面从此加载）",
+        "type": "json"
+      },
+      {
+        "name": "convert_excel_to_json.py",
+        "description": "Excel转JSON转换脚本",
+        "type": "python"
+      },
+      {
+        "name": "PROJECT_CONFIG.json",
+        "description": "项目配置文件（本文件）",
+        "type": "json"
+      },
+      {
+        "name": "auto_update.py",
+        "description": "自动更新脚本（合并新数据到现有JSON）",
+        "type": "python"
+      }
+    ]
+  },
+  "auto_update": {
+    "script": "auto_update.py",
+    "description": "自动合并新Excel数据到现有JSON",
+    "usage": "python auto_update.py <新的Excel文件>",
+    "features": [
+      "自动读取新Excel文件",
+      "与现有数据合并（自动去重）",
+      "更新exhibition_data.json",
+      "输出更新统计"
+    ]
+  },
+  "navigation_structure": {
+    "level_1": "首页 - 12大行业卡片",
+    "level_2": "细分行业页 - 该大行业下的所有细分行业",
+    "level_3": "详情页 - 该细分行业的展会列表 + 公司列表"
+  },
+  "search_feature": {
+    "location": "右上角搜索框",
+    "coverage": "所有展会名称、公司名称、联系方式、公众号、举办地点",
+    "features": [
+      "实时搜索索引（页面加载时构建）",
+      "支持关键词高亮",
+      "搜索结果分类显示（展会/公司）",
+      "点击结果直接跳转到对应页面",
+      "支持回车键触发搜索"
+    ],
+    "example": "搜索'亿同'可找到所有包含'亿同'的展会和公司"
+  },
+  "update_workflow": {
+    "steps": [
+      "1. 准备新的Excel文件（保持相同格式：每个Sheet一个细分行业）",
+      "2. 运行转换脚本：python convert_excel_to_json.py <新文件.xlsx> exhibition_data.json",
+      "3. 部署网站：使用部署工具发布到线上",
+      "4. 验证：检查链接跳转是否正常，数据是否完整"
+    ],
+    "notes": [
+      "URL会自动添加https://前缀",
+      "同一行业在多个文件中会自动合并去重",
+      "新行业会自动映射到对应的大分类，未映射的会归入'其他'"
+    ]
+  },
+  "current_stats": {
+    "total_categories": 12,
+    "total_industries": 64,
+    "total_expos": 650,
+    "total_companies": 1083,
+    "last_update": "2025-03-16"
+  },
+  "website_url": "https://qwsduap4aa4hw.ok.kimi.link"
+}
